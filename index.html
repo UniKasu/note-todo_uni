@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>メモ & Todo ワークスペース</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@400;700&family=M+PLUS+Rounded+1c:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root, [data-theme="light"] {
+      --bg-app: #f8fafc;
+      --bg-sidebar: #ffffff;
+      --bg-editor: #ffffff;
+      --bg-card: #f1f5f9;
+      --bg-hover: #e2e8f0;
+      --bg-input: #ffffff;
+      --bg-modal: #ffffff;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #94a3b8;
+      --border-color: #e2e8f0;
+      --accent-color: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --accent-text: #ffffff;
+      --danger-color: #dc2626;
+      --danger-soft: #fef2f2;
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.12);
+    }
+
+    [data-theme="dark-blue"] {
+      --bg-app: #09090b;
+      --bg-sidebar: #111114;
+      --bg-editor: #141418;
+      --bg-card: #1e1e24;
+      --bg-hover: #27272f;
+      --bg-input: #18181b;
+      --bg-modal: #18181b;
+      --text-primary: #ffffff;
+      --text-secondary: #d4d4d8;
+      --text-muted: #71717a;
+      --border-color: #27272a;
+      --accent-color: #3b82f6;
+      --accent-hover: #2563eb;
+      --accent-soft: rgba(59, 130, 246, 0.18);
+      --accent-text: #ffffff;
+      --danger-color: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.15);
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.5);
+      --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.65);
+    }
+
+    [data-theme="dark-red"] {
+      --bg-app: #09090b;
+      --bg-sidebar: #111114;
+      --bg-editor: #141418;
+      --bg-card: #1e1e24;
+      --bg-hover: #27272f;
+      --bg-input: #18181b;
+      --bg-modal: #18181b;
+      --text-primary: #ffffff;
+      --text-secondary: #d4d4d8;
+      --text-muted: #71717a;
+      --border-color: #27272a;
+      --accent-color: #ef4444;
+      --accent-hover: #dc2626;
+      --accent-soft: rgba(239, 68, 68, 0.18);
+      --accent-text: #ffffff;
+      --danger-color: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.15);
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.5);
+      --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.65);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      margin: 0;
+      padding: 0;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .theme-sidebar { background-color: var(--bg-sidebar); border-color: var(--border-color); }
+    .theme-editor { background-color: var(--bg-editor); border-color: var(--border-color); }
+    .theme-card { background-color: var(--bg-card); border-color: var(--border-color); }
+    .theme-input { background-color: var(--bg-input); color: var(--text-primary); border-color: var(--border-color); }
+    .theme-input:focus { outline: none; border-color: var(--accent-color); box-shadow: 0 0 0 2px var(--accent-soft); }
+    .theme-accent-btn { background-color: var(--accent-color); color: var(--accent-text); }
+    .theme-accent-btn:hover { background-color: var(--accent-hover); }
+    .theme-accent-text { color: var(--accent-color); }
+    .theme-border { border-color: var(--border-color); }
+    .theme-text-secondary { color: var(--text-secondary); }
+    .theme-text-muted { color: var(--text-muted); }
+
+    .memo-item { transition: background-color 0.15s ease; }
+    .memo-item:hover { background-color: var(--bg-hover); }
+    .memo-item.active { background-color: var(--accent-soft); border-left: 3px solid var(--accent-color); }
+
+    #editorContent:empty:before {
+      content: attr(data-placeholder);
+      color: var(--text-muted);
+      pointer-events: none;
+      display: block;
+    }
+    #editorContent ul { list-style-type: disc; padding-left: 1.5rem; margin: 0.5rem 0; }
+    #editorContent ol { list-style-type: decimal; padding-left: 1.5rem; margin: 0.5rem 0; }
+    #editorContent blockquote { border-left: 3px solid var(--accent-color); padding-left: 0.75rem; color: var(--text-secondary); margin: 0.5rem 0; }
+
+    .toolbar-btn {
+      color: var(--text-primary);
+      border-radius: 0.375rem;
+      padding: 0.35rem 0.55rem;
+      font-size: 0.875rem;
+      transition: background-color 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .toolbar-btn:hover { background-color: var(--bg-hover); }
+
+    .dropzone-active { border-color: var(--accent-color) !important; background-color: var(--accent-soft) !important; }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+    [data-theme^="dark"] input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1); }
+
+    .chat-bubble-me { background-color: var(--accent-color); color: var(--accent-text); border-bottom-right-radius: 4px; }
+    .chat-bubble-friend { background-color: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border-color); border-bottom-left-radius: 4px; }
+    .passcode-digit { font-family: 'Inter', monospace; letter-spacing: 0.18em; }
+  </style>
+</head>
+<body class="h-screen flex flex-col lg:flex-row overflow-hidden select-none">
+
+  <!-- 起動時ログイン＆ロック画面オーバーレイ -->
+  <div id="authLockOverlay" class="fixed inset-0 z-[100] flex items-center justify-center p-4 transition-opacity duration-300" style="background-color: var(--bg-app);">
+    <div class="w-full max-w-md rounded-2xl border theme-border p-7 sm:p-8 shadow-2xl" style="background-color: var(--bg-modal); box-shadow: var(--shadow-md);">
+      <div class="flex flex-col items-center text-center mb-6">
+        <div class="w-14 h-14 rounded-2xl theme-accent-btn flex items-center justify-center shadow-md mb-3">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+          </svg>
+        </div>
+        <h1 class="text-xl font-bold tracking-tight">メモ & Todo ワークスペース</h1>
+        <p class="text-xs theme-text-secondary mt-1">ロックを解除するにはID（メールアドレス）とパスワードを入力してください</p>
+      </div>
+
+      <form id="loginForm" onsubmit="handleLoginSubmit(event)" class="space-y-4">
+        <div>
+          <label for="loginIdInput" class="block text-xs font-semibold theme-text-secondary mb-1.5">ID / メールアドレス</label>
+          <input type="text" id="loginIdInput" autocomplete="username" required placeholder="ID または メールアドレスを入力" class="w-full px-3.5 py-2.5 rounded-xl border theme-input text-sm">
+        </div>
+
+        <div>
+          <label for="loginPassInput" class="block text-xs font-semibold theme-text-secondary mb-1.5">パスワード</label>
+          <div class="relative">
+            <input type="password" id="loginPassInput" autocomplete="current-password" required placeholder="パスワードを入力" class="w-full pl-3.5 pr-10 py-2.5 rounded-xl border theme-input text-sm">
+            <button type="button" onclick="togglePasswordVisibility('loginPassInput', 'eyeIconShow', 'eyeIconHide')" class="absolute right-2.5 top-2.5 p-1 rounded-lg theme-text-muted hover:opacity-80" title="パスワードの表示切り替え">
+              <svg id="eyeIconShow" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+              </svg>
+              <svg id="eyeIconHide" class="w-4 h-4 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="loginErrorMsg" class="hidden px-3 py-2 rounded-xl text-xs font-medium" style="background-color: var(--danger-soft); color: var(--danger-color); border: 1px solid var(--danger-color);">
+          IDまたはパスワードが正しくありません。
+        </div>
+
+        <div class="flex items-center justify-between text-xs pt-1">
+          <label class="inline-flex items-center gap-2 cursor-pointer theme-text-secondary">
+            <input type="checkbox" id="rememberLoginCheck" class="w-4 h-4 rounded cursor-pointer" style="accent-color: var(--accent-color);">
+            <span>ログイン状態を保持する</span>
+          </label>
+          <button type="button" onclick="openSettingsModal()" class="theme-accent-text hover:underline font-medium">テーマ変更</button>
+        </div>
+
+        <button type="submit" id="loginSubmitBtn" class="w-full py-2.5 px-4 rounded-xl theme-accent-btn font-bold text-sm shadow-md transition transform active:scale-[0.99] mt-2">
+          🔓 ログインしてロック解除
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- モバイル画面用ヘッダー -->
+  <header class="lg:hidden flex items-center justify-between px-4 py-3 border-b theme-sidebar z-20">
+    <div onclick="handleSecretLogoClick()" class="flex items-center gap-2 font-bold text-lg cursor-pointer">
+      <span class="w-8 h-8 rounded-lg theme-accent-btn flex items-center justify-center shadow-sm">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+        </svg>
+      </span>
+      <span>メモ</span>
+    </div>
+    <div class="flex items-center gap-1.5">
+      <button onclick="switchMobileTab('left')" id="tab-left" class="px-2.5 py-1.5 text-xs font-medium rounded-lg theme-accent-btn">一覧</button>
+      <button onclick="switchMobileTab('center')" id="tab-center" class="px-2.5 py-1.5 text-xs font-medium rounded-lg theme-card">メモ書き</button>
+      <button onclick="switchMobileTab('right')" id="tab-right" class="px-2.5 py-1.5 text-xs font-medium rounded-lg theme-card">Todo</button>
+      <button onclick="openMyPageModal()" class="p-1.5 rounded-lg theme-card text-xs" title="マイページ">👤</button>
+      <button onclick="openFriendsModal()" class="p-1.5 rounded-lg theme-card text-xs relative" title="フレンド・チャット">💬</button>
+      <button onclick="lockApp()" class="p-1.5 rounded-lg theme-card" title="画面をロック">🔒</button>
+      <button onclick="openSettingsModal()" class="p-1.5 rounded-lg theme-card" title="設定">⚙️</button>
+    </div>
+  </header>
+
+  <!-- 1. 左カラム -->
+  <aside id="panel-left" class="w-full lg:w-72 xl:w-80 flex-shrink-0 border-r theme-sidebar flex flex-col h-[calc(100vh-57px)] lg:h-screen">
+    <div class="hidden lg:flex items-center justify-between px-5 pt-5 pb-3">
+      <div onclick="handleSecretLogoClick()" class="flex items-center gap-2.5 cursor-pointer">
+        <div class="w-9 h-9 rounded-xl theme-accent-btn flex items-center justify-center shadow-sm">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+          </svg>
+        </div>
+        <span class="text-xl font-bold tracking-tight">メモ</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button onclick="lockApp()" class="p-2 rounded-lg hover:opacity-80 transition theme-card text-xs flex items-center gap-1 font-medium" title="画面をロック（ログアウト）">
+          <span>🔒</span>
+          <span>ロック</span>
+        </button>
+        <button onclick="openSettingsModal()" class="p-2 rounded-lg hover:opacity-80 transition theme-card text-sm flex items-center gap-1" title="テーマ設定">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+          </svg>
+          <span class="text-xs font-medium">設定</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="px-4 pt-1 pb-2 grid grid-cols-2 gap-2">
+      <button onclick="openMyPageModal()" class="py-2 px-3 rounded-xl border theme-border theme-card hover:opacity-85 transition flex items-center justify-center gap-1.5 text-xs font-bold shadow-2xs">
+        <span id="sidebarProfileAvatar" class="w-5 h-5 rounded-full theme-accent-btn text-[11px] flex items-center justify-center overflow-hidden shrink-0">👤</span>
+        <span id="sidebarProfileName" class="truncate">マイページ</span>
+      </button>
+      <button onclick="openFriendsModal()" class="relative py-2 px-3 rounded-xl border theme-border theme-card hover:opacity-85 transition flex items-center justify-center gap-1.5 text-xs font-bold shadow-2xs">
+        <span>💬</span>
+        <span>フレンド</span>
+        <span id="friendCountBadge" class="text-[10px] px-1.5 py-0.2 rounded-full theme-accent-btn font-bold">0</span>
+      </button>
+    </div>
+
+    <div class="px-4 py-3">
+      <button onclick="createNewMemo()" class="w-full py-2.5 px-4 rounded-xl theme-accent-btn font-semibold text-sm flex items-center justify-center gap-2 shadow-sm transition transform active:scale-[0.99]">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path>
+        </svg>
+        <span>新規作成</span>
+      </button>
+    </div>
+
+    <div class="px-4 pb-2">
+      <div class="relative">
+        <input type="text" id="memoSearchInput" oninput="renderMemoList()" placeholder="タイトル・本文・タグを検索..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border theme-input">
+        <svg class="w-3.5 h-3.5 absolute left-2.5 top-2.5 theme-text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+        </svg>
+      </div>
+    </div>
+
+    <div class="flex-1 overflow-y-auto px-3 py-2 space-y-5">
+      <div class="flex gap-1 p-1 rounded-xl theme-card">
+        <button onclick="switchMemoView('active')" id="view-tab-active" class="flex-1 py-1.5 px-1.5 rounded-lg text-xs font-bold theme-accent-btn transition flex items-center justify-center gap-1">
+          <span>メモリスト</span>
+          <span id="memoCountBadge" class="text-[10px] px-1.5 py-0.2 rounded-full bg-black/20 text-white">0</span>
+        </button>
+        <button onclick="switchMemoView('shared')" id="view-tab-shared" class="flex-1 py-1.5 px-1.5 rounded-lg text-xs font-medium theme-text-secondary hover:opacity-80 transition flex items-center justify-center gap-1">
+          <span>👥 共有</span>
+          <span id="sharedMemoCountBadge" class="text-[10px] px-1.5 py-0.2 rounded-full theme-border border">0</span>
+        </button>
+        <button onclick="switchMemoView('trash')" id="view-tab-trash" class="flex-1 py-1.5 px-1.5 rounded-lg text-xs font-medium theme-text-secondary hover:opacity-80 transition flex items-center justify-center gap-1">
+          <span>🗑️ ゴミ箱</span>
+          <span id="trashCountBadge" class="text-[10px] px-1.5 py-0.2 rounded-full theme-border border">0</span>
+        </button>
+      </div>
+
+      <div id="tagFilterSection" class="px-1">
+        <div class="flex items-center justify-between mb-1.5 px-1">
+          <span class="text-[11px] font-bold theme-text-secondary">🏷️ タグで絞り込み</span>
+          <button id="clearTagFilterBtn" onclick="selectTagFilter('all')" class="hidden text-[10px] theme-accent-text hover:underline">解除</button>
+        </div>
+        <div id="tagFilterBar" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between px-2 mb-1.5">
+          <h2 id="listSectionTitle" class="text-xs font-bold uppercase tracking-wider theme-text-secondary flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full inline-block" style="background-color: var(--accent-color);"></span>
+            メモリスト
+          </h2>
+          <button id="emptyTrashBtn" onclick="confirmEmptyTrash()" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-md transition" style="background-color: var(--danger-soft); color: var(--danger-color);">
+            ゴミ箱を空にする
+          </button>
+        </div>
+        <div id="memoListContainer" class="space-y-1"></div>
+      </div>
+
+      <div class="pt-3 border-t theme-border">
+        <div class="flex items-center justify-between px-2 mb-2">
+          <div class="flex items-center gap-1.5">
+            <h2 class="text-xs font-bold uppercase tracking-wider theme-text-secondary flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full inline-block" style="background-color: var(--accent-color);"></span>
+              お知らせ
+            </h2>
+            <span id="noticeBadge" class="text-[10px] px-1.5 py-0.5 rounded-full theme-accent-btn font-bold">0</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="markAllReadBtn" onclick="markAllNoticesAsRead()" class="text-[10px] theme-accent-text hover:underline font-medium">すべて既読</button>
+            <button id="restoreNoticesBtn" onclick="restoreReadNotices()" class="hidden text-[10px] theme-text-muted hover:underline">復元</button>
+          </div>
+        </div>
+        <div id="noticeListContainer" class="space-y-2 px-1"></div>
+      </div>
+    </div>
+
+    <div class="p-3 border-t theme-border flex items-center justify-between text-xs theme-text-muted">
+      <span id="saveStatusText" class="flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        クラウド同期中...
+      </span>
+      <button onclick="openSettingsModal()" class="hover:underline theme-accent-text font-medium">テーマ変更</button>
+    </div>
+  </aside>
+
+  <!-- 2. 中央カラム -->
+  <main id="panel-center" class="hidden lg:flex flex-1 flex-col h-[calc(100vh-57px)] lg:h-screen theme-editor overflow-hidden">
+    <div id="editorToolbar" class="border-b theme-border px-4 py-2 flex flex-wrap items-center gap-1 select-none">
+      <select id="fontFamilySelect" onchange="execFormat('fontName', this.value)" class="text-xs rounded-lg border theme-input px-2 py-1.5 cursor-pointer" title="フォント変更">
+        <option value="'Noto Sans JP', sans-serif">ゴシック体 (標準)</option>
+        <option value="'Noto Serif JP', serif">明朝体</option>
+        <option value="'M PLUS Rounded 1c', sans-serif">丸ゴシック</option>
+        <option value="monospace">等幅フォント</option>
+      </select>
+
+      <select id="fontSizeSelect" onchange="execFormat('fontSize', this.value)" class="text-xs rounded-lg border theme-input px-2 py-1.5 cursor-pointer" title="文字サイズ">
+        <option value="2">小</option>
+        <option value="3" selected>標準</option>
+        <option value="4">中</option>
+        <option value="5">大</option>
+        <option value="6">特大</option>
+      </select>
+
+      <div class="h-5 w-[1px] theme-border border-r mx-1"></div>
+
+      <button onclick="execFormat('bold')" class="toolbar-btn font-bold" title="太字 (Ctrl+B)">B</button>
+      <button onclick="execFormat('italic')" class="toolbar-btn italic font-serif" title="斜体 (Ctrl+I)">I</button>
+      <button onclick="execFormat('underline')" class="toolbar-btn underline" title="下線 (Ctrl+U)">U</button>
+      <button onclick="execFormat('strikeThrough')" class="toolbar-btn line-through" title="取消線">S</button>
+
+      <div class="h-5 w-[1px] theme-border border-r mx-1"></div>
+
+      <label class="toolbar-btn cursor-pointer gap-1 text-xs" title="文字色">
+        <span class="font-bold underline decoration-2">A</span>
+        <input type="color" onchange="execFormat('foreColor', this.value)" value="#ef4444" class="w-4 h-4 p-0 border-0 bg-transparent cursor-pointer">
+      </label>
+      <label class="toolbar-btn cursor-pointer gap-1 text-xs" title="蛍光マーカー">
+        <span class="px-1 rounded bg-yellow-300 text-black font-bold text-[11px]"> marker </span>
+        <input type="color" onchange="execFormat('hiliteColor', this.value)" value="#fef08a" class="w-4 h-4 p-0 border-0 bg-transparent cursor-pointer">
+      </label>
+
+      <div class="h-5 w-[1px] theme-border border-r mx-1"></div>
+
+      <button onclick="execFormat('insertUnorderedList')" class="toolbar-btn" title="箇条書き">• リスト</button>
+      <button onclick="execFormat('insertOrderedList')" class="toolbar-btn" title="番号付きリスト">1. 番号</button>
+      <button onclick="execFormat('removeFormat')" class="toolbar-btn text-xs theme-text-secondary" title="書式をクリア">書式クリア</button>
+
+      <div class="ml-auto flex items-center gap-2.5">
+        <span id="charCountDisplay" class="text-xs theme-text-muted">0文字</span>
+        <button onclick="toggleMemoCommentsDrawer()" id="commentsToggleBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-medium theme-card hover:opacity-80 flex items-center gap-1 border theme-border" title="コメントを表示">
+          <span>💬</span>
+          <span id="memoCommentCountBadge">0</span>
+        </button>
+        <button onclick="openShareSettingsModal()" id="shareMemoBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold theme-accent-btn hover:opacity-90 flex items-center gap-1.5 shadow-2xs" title="共有と権限の設定">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+          </svg>
+          <span>共有</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="px-6 pt-5 pb-3 border-b theme-border">
+      <div id="sharedRoleBanner" class="hidden mb-3 px-4 py-2 rounded-xl flex items-center justify-between text-xs font-medium theme-card border theme-border">
+        <div class="flex items-center gap-2">
+          <span id="sharedRoleIcon">👁️</span>
+          <span id="sharedRoleText">共有されたメモ（閲覧のみ）</span>
+        </div>
+        <span id="sharedOwnerBadge" class="text-[11px] theme-text-muted"></span>
+      </div>
+
+      <div id="trashWarningBanner" class="hidden mb-3 px-4 py-2.5 rounded-xl flex items-center justify-between text-xs font-medium" style="background-color: var(--danger-soft); color: var(--danger-color); border: 1px solid var(--danger-color);">
+        <div class="flex items-center gap-2">
+          <span>🗑️ このメモは現在「ゴミ箱」に入っています。</span>
+        </div>
+        <button onclick="restoreCurrentMemo()" class="px-3 py-1 rounded-lg font-bold text-white shadow-xs transition" style="background-color: var(--accent-color);">復元する</button>
+      </div>
+
+      <input type="text" id="memoTitleInput" oninput="handleMemoEdit()" placeholder="メモのタイトルを入力..." class="w-full text-2xl font-bold bg-transparent border-none focus:outline-none" style="color: var(--text-primary);">
+      
+      <div id="tagEditBarRow" class="flex flex-wrap items-center gap-1.5 mt-2.5">
+        <div id="activeMemoTagsContainer" class="flex flex-wrap items-center gap-1.5"></div>
+        <div id="addTagInputWrapper" class="inline-flex items-center gap-1">
+          <input type="text" id="newTagInput" onkeydown="handleTagInputKeydown(event)" placeholder="+ タグ追加 (Enter)" class="px-2 py-0.5 text-xs rounded-md border theme-input w-32 focus:w-40 transition-all">
+          <button onclick="addTagToCurrentMemo()" class="px-2 py-0.5 text-xs rounded-md theme-card hover:opacity-80 font-medium border theme-border">追加</button>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-4 mt-2.5 text-xs theme-text-muted">
+        <span id="memoUpdatedAt">最終更新: -</span>
+        <span id="memoAccessSummaryBadge" class="text-[11px] theme-text-secondary">🔒 非公開（自分のみ）</span>
+      </div>
+    </div>
+
+    <div class="flex-1 flex overflow-hidden">
+      <div class="flex-1 overflow-y-auto px-6 py-5 select-text">
+        <div id="editorContent"
+             contenteditable="true"
+             oninput="handleMemoEdit()"
+             data-placeholder="ここにメモを自由に書き込んでください...（上のツールバーから太字・下線・斜体・フォント・色などを変更できます）"
+             class="w-full h-full min-h-[300px] text-base leading-relaxed focus:outline-none">
+        </div>
+      </div>
+
+      <div id="memoCommentsPanel" class="hidden w-72 sm:w-80 border-l theme-border theme-sidebar flex flex-col shrink-0">
+        <div class="px-4 py-3 border-b theme-border flex items-center justify-between">
+          <span class="text-xs font-bold flex items-center gap-1.5">💬 コメント</span>
+          <button onclick="toggleMemoCommentsDrawer()" class="text-xs theme-text-muted hover:opacity-75">✕</button>
+        </div>
+        <div id="memoCommentsList" class="flex-1 overflow-y-auto p-3 space-y-2.5 select-text">
+          <div class="text-xs theme-text-muted text-center py-8">コメントはまだありません</div>
+        </div>
+        <form id="memoCommentForm" onsubmit="handleAddMemoComment(event)" class="p-3 border-t theme-border space-y-2">
+          <textarea id="memoCommentInput" rows="2" placeholder="コメントを追加..." class="w-full px-3 py-2 rounded-xl border theme-input text-xs resize-none"></textarea>
+          <div class="flex justify-end">
+            <button type="submit" class="px-3.5 py-1.5 rounded-lg theme-accent-btn text-xs font-bold">コメント投稿</button>
+          </div>
+        </form>
+        <div id="memoCommentReadOnlyNotice" class="hidden p-3 border-t theme-border text-[11px] theme-text-muted text-center">
+          閲覧者権限のためコメントは投稿できません
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 3. 右カラム：Todoリスト -->
+  <aside id="panel-right" class="hidden lg:flex w-full lg:w-80 xl:w-96 flex-shrink-0 border-l theme-sidebar flex-col h-[calc(100vh-57px)] lg:h-screen">
+    <div class="px-5 pt-5 pb-3 border-b theme-border flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <svg class="w-5 h-5 theme-accent-text" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
+        </svg>
+        <h2 class="text-lg font-bold">Todoリスト</h2>
+      </div>
+      <span id="todoStatsBadge" class="text-xs px-2 py-0.5 rounded-full theme-card theme-text-secondary font-medium">0 / 0 完了</span>
+    </div>
+
+    <div class="p-4 border-b theme-border theme-card bg-opacity-40">
+      <form id="addTodoForm" onsubmit="addTodo(event)" class="space-y-2.5">
+        <div>
+          <input type="text" id="todoTitleInput" required placeholder="タスクの題名を入力..." class="w-full px-3 py-2 text-sm rounded-lg border theme-input font-medium">
+        </div>
+        <div>
+          <textarea id="todoDetailInput" rows="2" placeholder="詳細な内容（題名にカーソルを当てるかクリックで確認できます）" class="w-full px-3 py-1.5 text-xs rounded-lg border theme-input resize-none"></textarea>
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="flex-1">
+            <label class="block text-[10px] theme-text-muted mb-0.5 ml-1">期限日</label>
+            <input type="date" id="todoDueDateInput" required class="w-full px-2.5 py-1.5 text-xs rounded-lg border theme-input">
+          </div>
+          <button type="submit" class="mt-4 px-4 py-2 rounded-lg theme-accent-btn text-xs font-bold shadow-sm transition whitespace-nowrap">
+            ＋ 追加
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <div class="px-4 py-2 border-b theme-border flex items-center justify-between text-xs">
+      <div class="flex gap-1">
+        <button onclick="setTodoFilter('all')" id="filter-all" class="px-2.5 py-1 rounded-md font-medium theme-accent-btn">すべて</button>
+        <button onclick="setTodoFilter('active')" id="filter-active" class="px-2.5 py-1 rounded-md font-medium theme-card">未完了</button>
+        <button onclick="setTodoFilter('completed')" id="filter-completed" class="px-2.5 py-1 rounded-md font-medium theme-card">完了済</button>
+      </div>
+      <span class="text-[11px] theme-text-muted">※期限近は上部＆赤表示</span>
+    </div>
+
+    <div id="todoListContainer" class="flex-1 overflow-y-auto p-3 space-y-2.5"></div>
+  </aside>
+
+  <!-- フローティングメニュー：メモリストの3点リーダー（⋮）メニュー -->
+  <div id="memoContextMenu" class="hidden fixed z-50 w-48 rounded-xl border theme-border shadow-lg py-1.5 text-sm" style="background-color: var(--bg-modal); box-shadow: var(--shadow-md);">
+    <div id="contextMenuActiveGroup">
+      <button onclick="handleContextAction('share')" class="w-full px-4 py-2 text-left flex items-center gap-2.5 hover:opacity-80 transition" style="color: var(--text-primary);">
+        <svg class="w-4 h-4 theme-accent-text" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path>
+        </svg>
+        <span>共有・権限設定</span>
+      </button>
+      <button onclick="handleContextAction('edit')" class="w-full px-4 py-2 text-left flex items-center gap-2.5 hover:opacity-80 transition" style="color: var(--text-primary);">
+        <svg class="w-4 h-4 theme-accent-text" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+        </svg>
+        <span>編集（削除含む）</span>
+      </button>
+      <div class="my-1 border-t theme-border"></div>
+      <button onclick="handleContextAction('trash')" class="w-full px-4 py-2 text-left flex items-center gap-2.5 hover:opacity-80 transition" style="color: var(--danger-color);">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+        </svg>
+        <span>ゴミ箱へ移動</span>
+      </button>
+    </div>
+
+    <div id="contextMenuTrashGroup" class="hidden">
+      <button onclick="handleContextAction('restore')" class="w-full px-4 py-2 text-left flex items-center gap-2.5 hover:opacity-80 transition" style="color: var(--accent-color);">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"></path>
+        </svg>
+        <span>メモリストへ復元</span>
+      </button>
+      <div class="my-1 border-t theme-border"></div>
+      <button onclick="handleContextAction('deletePermanent')" class="w-full px-4 py-2 text-left flex items-center gap-2.5 hover:opacity-80 transition" style="color: var(--danger-color);">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+        </svg>
+        <span>完全に削除</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- モーダル1：メモの編集・削除モーダル -->
+  <div id="editMemoModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl border theme-border p-6 shadow-xl" style="background-color: var(--bg-modal);">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold">メモの編集・削除</h3>
+        <button onclick="closeEditMemoModal()" class="p-1 rounded-lg theme-text-muted hover:opacity-75">✕</button>
+      </div>
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold theme-text-secondary mb-1.5">メモのタイトル</label>
+          <input type="text" id="modalEditTitleInput" class="w-full px-3.5 py-2 rounded-xl border theme-input text-sm font-medium">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold theme-text-secondary mb-1.5">タグ（カンマ区切りで複数指定可）</label>
+          <input type="text" id="modalEditTagsInput" placeholder="例: 仕事, アイデア, 重要" class="w-full px-3.5 py-2 rounded-xl border theme-input text-sm">
+        </div>
+        <div class="pt-3 flex items-center justify-between border-t theme-border">
+          <button onclick="moveMemoToTrashFromModal()" class="px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition" style="background-color: var(--danger-soft); color: var(--danger-color);">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+            </svg>
+            <span>ゴミ箱へ削除</span>
+          </button>
+          <div class="flex gap-2">
+            <button onclick="closeEditMemoModal()" class="px-4 py-2 rounded-xl text-xs font-medium theme-card">キャンセル</button>
+            <button onclick="saveMemoFromModal()" class="px-4 py-2 rounded-xl text-xs font-bold theme-accent-btn">保存する</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- モーダル2：外観・テーマ設定 -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-[110] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl border theme-border p-6 shadow-xl max-h-[90vh] overflow-y-auto" style="background-color: var(--bg-modal);">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">⚙️</span>
+          <h3 class="text-lg font-bold">外観・テーマ設定</h3>
+        </div>
+        <button onclick="closeSettingsModal()" class="p-1 rounded-lg theme-text-muted hover:opacity-75">✕</button>
+      </div>
+
+      <div class="space-y-2.5">
+        <button onclick="applyTheme('light')" id="theme-btn-light" class="w-full p-3.5 rounded-xl border-2 text-left flex items-center justify-between transition">
+          <div class="font-bold text-sm">ライトモード</div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-5 h-5 rounded-full bg-white border border-gray-300 shadow-xs"></span>
+            <span class="w-5 h-5 rounded-full bg-blue-600 shadow-xs"></span>
+            <span class="w-5 h-5 rounded-full bg-slate-900 shadow-xs"></span>
+          </div>
+        </button>
+
+        <button onclick="applyTheme('dark-blue')" id="theme-btn-dark-blue" class="w-full p-3.5 rounded-xl border-2 text-left flex items-center justify-between transition">
+          <div class="font-bold text-sm">ダークモード（青）</div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-5 h-5 rounded-full bg-zinc-950 border border-zinc-700 shadow-xs"></span>
+            <span class="w-5 h-5 rounded-full bg-white border border-gray-300 shadow-xs"></span>
+            <span class="w-5 h-5 rounded-full bg-blue-500 shadow-xs"></span>
+          </div>
+        </button>
+
+        <button onclick="applyTheme('dark-red')" id="theme-btn-dark-red" class="w-full p-3.5 rounded-xl border-2 text-left flex items-center justify-between transition">
+          <div class="font-bold text-sm">ダークモード（赤）</div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-5 h-5 rounded-full bg-zinc-950 border border-zinc-700 shadow-xs"></span>
+            <span class="w-5 h-5 rounded-full bg-white border border-gray-300 shadow-xs"></span>
+            <span class="w-5 h-5 rounded-full bg-red-500 shadow-xs"></span>
+          </div>
+        </button>
+
+        <div id="theme-btn-custom" onclick="applyTheme('custom')" class="w-full p-3.5 rounded-xl border-2 text-left transition cursor-pointer">
+          <div class="flex items-center justify-between">
+            <div class="font-bold text-sm">🎨 カスタムテーマ（自分で色を設定）</div>
+            <div class="flex items-center gap-1.5">
+              <span id="customPreviewBg" class="w-5 h-5 rounded-full border border-gray-400 shadow-xs"></span>
+              <span id="customPreviewAccent" class="w-5 h-5 rounded-full border border-gray-400 shadow-xs"></span>
+              <span id="customPreviewText" class="w-5 h-5 rounded-full border border-gray-400 shadow-xs"></span>
+            </div>
+          </div>
+
+          <div class="mt-3 pt-3 border-t theme-border grid grid-cols-3 gap-2" onclick="event.stopPropagation()">
+            <label class="flex flex-col items-center gap-1 p-2 rounded-lg theme-card border theme-border cursor-pointer">
+              <span class="text-[11px] font-semibold">背景色</span>
+              <input type="color" id="customBgColorPicker" oninput="updateCustomThemeColors()" value="#1e1b4b" class="w-8 h-6 p-0 border-0 bg-transparent cursor-pointer">
+            </label>
+            <label class="flex flex-col items-center gap-1 p-2 rounded-lg theme-card border theme-border cursor-pointer">
+              <span class="text-[11px] font-semibold">文字色</span>
+              <input type="color" id="customTextColorPicker" oninput="updateCustomThemeColors()" value="#ffffff" class="w-8 h-6 p-0 border-0 bg-transparent cursor-pointer">
+            </label>
+            <label class="flex flex-col items-center gap-1 p-2 rounded-lg theme-card border theme-border cursor-pointer">
+              <span class="text-[11px] font-semibold">アクセント</span>
+              <input type="color" id="customAccentColorPicker" oninput="updateCustomThemeColors()" value="#a855f7" class="w-8 h-6 p-0 border-0 bg-transparent cursor-pointer">
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-5 pt-4 border-t theme-border space-y-2.5">
+        <div class="text-xs font-bold theme-text-secondary">☁️ クラウドデータバックアップ・移行</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="exportWorkspaceJson()" class="py-2 px-3 rounded-xl theme-card border theme-border text-xs font-bold hover:opacity-80 transition">
+            ⬇️ バックアップ保存
+          </button>
+          <label class="py-2 px-3 rounded-xl theme-card border theme-border text-xs font-bold hover:opacity-80 transition text-center cursor-pointer">
+            ⬆️ データ読み込み
+            <input type="file" accept=".json" onchange="importWorkspaceJson(event)" class="hidden">
+          </label>
+        </div>
+      </div>
+
+      <div class="mt-6 flex items-center justify-between">
+        <button onclick="closeSettingsModal(); lockApp();" class="px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition" style="background-color: var(--danger-soft); color: var(--danger-color);">
+          <span>🔒</span>
+          <span>画面をロックする</span>
+        </button>
+        <button onclick="closeSettingsModal()" class="px-5 py-2 rounded-xl text-xs font-bold theme-accent-btn">完了</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- モーダル9：Googleスライド風「共有と権限設定」モーダル -->
+  <div id="shareSettingsModal" class="hidden fixed inset-0 z-[125] bg-black/65 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-lg rounded-2xl border theme-border p-6 shadow-2xl max-h-[90vh] overflow-y-auto" style="background-color: var(--bg-modal);">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="shareModalTitle" class="text-base sm:text-lg font-bold truncate pr-3">「メモ」を共有</h3>
+        <button onclick="closeShareSettingsModal()" class="p-1.5 rounded-lg theme-text-muted hover:opacity-75">✕</button>
+      </div>
+
+      <div class="space-y-3 mb-5">
+        <label class="block text-xs font-bold theme-text-secondary">ユーザーやフレンドを追加</label>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <select id="shareFriendSelect" onchange="handleShareFriendSelectChange()" class="flex-1 px-3 py-2 rounded-xl border theme-input text-xs font-medium">
+            <option value="">フレンドから選択、または下にIDを入力...</option>
+          </select>
+          <select id="shareNewUserRole" class="px-3 py-2 rounded-xl border theme-input text-xs font-bold">
+            <option value="editor">編集者</option>
+            <option value="commenter">コメント可</option>
+            <option value="viewer" selected>閲覧者</option>
+          </select>
+        </div>
+        <div class="flex gap-2">
+          <input type="text" id="shareDirectUserIdInput" placeholder="相手のアカウントIDを直接入力（例: Tanaka123）" class="flex-1 px-3 py-2 rounded-xl border theme-input text-xs">
+          <button type="button" onclick="addShareCollaborator()" class="px-4 py-2 rounded-xl theme-accent-btn text-xs font-bold shrink-0">追加</button>
+        </div>
+      </div>
+
+      <div class="mb-5">
+        <div class="text-xs font-bold theme-text-secondary mb-2">アクセスできるユーザー</div>
+        <div id="shareCollaboratorsList" class="space-y-2 max-h-44 overflow-y-auto pr-1"></div>
+      </div>
+
+      <div class="pt-4 border-t theme-border mb-5">
+        <div class="text-xs font-bold theme-text-secondary mb-2.5">一般的なアクセス</div>
+        <div class="p-3 rounded-xl theme-card border theme-border flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div id="generalAccessIcon" class="w-9 h-9 rounded-full theme-accent-btn flex items-center justify-center text-sm shrink-0">🔒</div>
+            <div class="min-w-0">
+              <select id="generalAccessTypeSelect" onchange="updateGeneralAccessSetting()" class="text-xs font-bold bg-transparent border-none focus:outline-none cursor-pointer" style="color: var(--text-primary);">
+                <option value="restricted">制限付き</option>
+                <option value="anyone">リンクを知っている全員</option>
+              </select>
+              <div id="generalAccessDesc" class="text-[11px] theme-text-secondary truncate">追加されたユーザーのみ開くことができます</div>
+            </div>
+          </div>
+
+          <select id="generalAccessRoleSelect" onchange="updateGeneralAccessSetting()" class="hidden px-2.5 py-1.5 rounded-lg border theme-input text-xs font-bold shrink-0">
+            <option value="viewer">閲覧者</option>
+            <option value="commenter">コメント可</option>
+            <option value="editor">編集者</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between pt-2">
+        <button type="button" onclick="copyMemoShareLink()" class="px-4 py-2 rounded-full border theme-border theme-card hover:opacity-80 text-xs font-bold theme-accent-text flex items-center gap-1.5">
+          <span>🔗</span>
+          <span>リンクをコピー</span>
+        </button>
+        <button type="button" onclick="closeShareSettingsModal()" class="px-6 py-2 rounded-full theme-accent-btn text-xs font-bold shadow-sm">
+          完了
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- モーダル3：確認ダイアログ -->
+  <div id="confirmActionModal" class="hidden fixed inset-0 z-[140] bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-2xl border theme-border p-6 shadow-xl" style="background-color: var(--bg-modal);">
+      <h3 id="confirmModalTitle" class="text-base font-bold mb-2">確認</h3>
+      <p id="confirmModalMessage" class="text-xs theme-text-secondary mb-5 leading-relaxed">この操作は取り消せません。よろしいですか？</p>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-xs font-medium theme-card">キャンセル</button>
+        <button id="confirmModalExecuteBtn" class="px-4 py-2 rounded-xl text-xs font-bold text-white" style="background-color: var(--danger-color);">削除する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- モーダル4：隠しフォルダ パスワード入力モーダル -->
+  <div id="secretAuthModal" class="hidden fixed inset-0 z-[120] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-2xl border theme-border p-6 shadow-2xl" style="background-color: var(--bg-modal);">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-xl theme-accent-btn flex items-center justify-center text-sm">🔐</span>
+          <h3 class="text-base font-bold">隠しフォルダのロック解除</h3>
+        </div>
+        <button onclick="closeSecretAuthModal()" class="p-1 rounded-lg theme-text-muted hover:opacity-75">✕</button>
+      </div>
+      <form onsubmit="handleSecretAuthSubmit(event)" class="space-y-4">
+        <div class="relative">
+          <input type="password" id="secretPassInput" required placeholder="専用パスワードを入力" class="w-full pl-3.5 pr-10 py-2.5 rounded-xl border theme-input text-sm">
+          <button type="button" onclick="togglePasswordVisibility('secretPassInput', 'secretEyeShow', 'secretEyeHide')" class="absolute right-2.5 top-2.5 p-1 rounded-lg theme-text-muted hover:opacity-80">
+            <svg id="secretEyeShow" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+            </svg>
+            <svg id="secretEyeHide" class="w-4 h-4 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path>
+            </svg>
+          </button>
+        </div>
+        <div id="secretAuthErrorMsg" class="hidden px-3 py-2 rounded-xl text-xs font-medium" style="background-color: var(--danger-soft); color: var(--danger-color); border: 1px solid var(--danger-color);">
+          パスワードが正しくありません。
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeSecretAuthModal()" class="px-4 py-2 rounded-xl text-xs font-medium theme-card">キャンセル</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold theme-accent-btn">解除して開く</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- モーダル5：隠しフォルダ（クラウド同期フォトアルバム） -->
+  <div id="secretVaultOverlay" class="hidden fixed inset-0 z-[125] flex flex-col overflow-hidden" style="background-color: var(--bg-app);">
+    <header class="px-4 sm:px-6 py-3.5 border-b theme-sidebar flex flex-wrap items-center justify-between gap-3 shadow-xs">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl theme-accent-btn flex items-center justify-center shadow-sm">🖼️</div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 class="text-base sm:text-lg font-bold">隠しフォトアルバム</h2>
+            <span id="secretPhotoCountBadge" class="text-xs px-2 py-0.5 rounded-full theme-accent-btn font-bold">0枚</span>
+          </div>
+          <p id="secretCloudSyncStatus" class="text-[11px] theme-text-secondary">☁️ クラウド同期中・スマホとPCで自動共有されます</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <label class="px-3.5 py-2 rounded-xl theme-accent-btn text-xs font-bold cursor-pointer flex items-center gap-1.5 shadow-sm transition hover:opacity-90">
+          <span>＋ 画像を追加</span>
+          <input type="file" id="secretFileInput" accept="image/*" multiple onchange="handleSecretFileSelect(event)" class="hidden">
+        </label>
+        <button onclick="exportSecretVaultBackup()" class="px-3 py-2 rounded-xl theme-card border theme-border text-xs font-medium hover:opacity-80 transition hidden sm:inline-flex items-center gap-1">
+          <span>💾 バックアップ</span>
+        </button>
+        <button onclick="closeSecretVault()" class="px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition" style="background-color: var(--danger-soft); color: var(--danger-color);">
+          <span>🔒 閉じてロック</span>
+        </button>
+      </div>
+    </header>
+    <div id="secretDropZone" ondragover="handleSecretDragOver(event)" ondragleave="handleSecretDragLeave(event)" ondrop="handleSecretDrop(event)" class="flex-1 overflow-y-auto p-4 sm:p-6 transition-colors">
+      <div onclick="document.getElementById('secretFileInput').click()" class="mb-6 p-5 rounded-2xl border-2 border-dashed theme-border theme-card/50 hover:opacity-90 cursor-pointer text-center transition">
+        <div class="text-2xl mb-1.5">🖼️</div>
+        <div class="text-sm font-bold">ここに画像をドラッグ＆ドロップ、またはクリックして選択（複数枚対応・クラウド自動同期）</div>
+      </div>
+      <div id="secretPhotoGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3.5"></div>
+    </div>
+  </div>
+
+  <!-- モーダル10：隠しフォルダ 画像ファイル名変更モーダル -->
+  <div id="renameSecretPhotoModal" class="hidden fixed inset-0 z-[145] bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-2xl border theme-border p-6 shadow-2xl" style="background-color: var(--bg-modal);">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold">✏️ ファイル名の変更</h3>
+        <button onclick="closeRenameSecretPhotoModal()" class="p-1 rounded-lg theme-text-muted hover:opacity-75">✕</button>
+      </div>
+      <form onsubmit="handleRenameSecretPhotoSubmit(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold theme-text-secondary mb-1.5">新しいファイル名</label>
+          <input type="text" id="renameSecretPhotoInput" required placeholder="ファイル名を入力" class="w-full px-3.5 py-2.5 rounded-xl border theme-input text-sm font-medium">
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closeRenameSecretPhotoModal()" class="px-4 py-2 rounded-xl text-xs font-medium theme-card">キャンセル</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold theme-accent-btn">保存する</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- モーダル6：フルスクリーン・ライトボックス -->
+  <div id="secretLightboxModal" class="hidden fixed inset-0 z-[135] bg-black/95 flex flex-col select-none">
+    <div class="flex items-center justify-between px-4 py-3 text-white bg-black/60 border-b border-white/10 z-10">
+      <div class="min-w-0 pr-4 flex items-center gap-2">
+        <div class="min-w-0">
+          <div id="lightboxTitle" class="text-sm font-bold truncate">画像ファイル名.jpg</div>
+          <div id="lightboxMeta" class="text-[11px] text-zinc-400">1 / 1</div>
+        </div>
+        <button onclick="openRenameCurrentLightboxPhoto()" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-medium transition shrink-0" title="ファイル名を変更">✏️ 名前変更</button>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="toggleLightboxZoom()" id="lightboxZoomBtn" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-medium transition hidden sm:inline-block">🔍 拡大</button>
+        <button onclick="downloadCurrentLightboxPhoto()" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-medium transition">⬇️ 保存</button>
+        <button onclick="confirmDeleteCurrentLightboxPhoto()" class="px-3 py-1.5 rounded-lg bg-red-500/20 hover:bg-red-500/40 text-red-400 text-xs font-bold transition">🗑️ 削除</button>
+        <button onclick="closeSecretLightbox()" class="ml-1 w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-base font-bold transition">✕</button>
+      </div>
+    </div>
+    <div class="relative flex-1 flex items-center justify-center overflow-auto p-4" onclick="if(event.target === this) closeSecretLightbox()">
+      <button onclick="
